@@ -1,0 +1,24 @@
+SMART_HERB_IRRIGATION_VERSION = local
+SMART_HERB_IRRIGATION_SITE = $(BR2_EXTERNAL_SMART_IRRIGATION_PATH)/..
+SMART_HERB_IRRIGATION_SITE_METHOD = local
+SMART_HERB_IRRIGATION_DEPENDENCIES = i2c-tools libgpiod
+
+define SMART_HERB_IRRIGATION_BUILD_CMDS
+	$(TARGET_MAKE_ENV) $(MAKE) -C $(@D) \
+		CC="$(TARGET_CC)" \
+		CPPFLAGS="$(TARGET_CPPFLAGS)" \
+		CFLAGS="$(TARGET_CFLAGS)" \
+		LDFLAGS="$(TARGET_LDFLAGS)"
+endef
+
+define SMART_HERB_IRRIGATION_INSTALL_TARGET_CMDS
+	$(INSTALL) -D -m 0755 $(@D)/irrigation $(TARGET_DIR)/usr/bin/irrigation
+	$(INSTALL) -D -m 0644 $(@D)/irrigation.conf $(TARGET_DIR)/etc/irrigation.conf
+	$(INSTALL) -d -m 0755 $(TARGET_DIR)/var/lib/irrigation
+endef
+
+define SMART_HERB_IRRIGATION_INSTALL_INIT_SYSV
+	$(INSTALL) -D -m 0755 $(@D)/S99irrigation $(TARGET_DIR)/etc/init.d/S99irrigation
+endef
+
+$(eval $(generic-package))

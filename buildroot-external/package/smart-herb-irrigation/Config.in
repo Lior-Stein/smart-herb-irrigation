@@ -1,0 +1,7 @@
+config BR2_PACKAGE_SMART_HERB_IRRIGATION
+	bool "smart-herb-irrigation"
+	depends on BR2_TOOLCHAIN_HEADERS_AT_LEAST_4_8
+	select BR2_PACKAGE_I2C_TOOLS
+	select BR2_PACKAGE_LIBGPIOD
+	help
+	  Monitor the soil and air sensors and control irrigation.

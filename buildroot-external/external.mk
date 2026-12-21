@@ -1,0 +1,1 @@
+include $(BR2_EXTERNAL_SMART_IRRIGATION_PATH)/package/smart-herb-irrigation/smart-herb-irrigation.mk

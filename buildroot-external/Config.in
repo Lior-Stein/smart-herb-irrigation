@@ -1,0 +1,1 @@
+source "$BR2_EXTERNAL_SMART_IRRIGATION_PATH/package/smart-herb-irrigation/Config.in"
