@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
+#include "bme280_air.h"
 
 /* Humidity calibration values H4 and H5 are signed 12-bit values. */
 static int signed_12bit(int value)
@@ -12,7 +13,7 @@ static int signed_12bit(int value)
     return (value & 0x800) ? value - 0x1000 : value;
 }
 
-int main(void)
+int bme280_read_air(double *temperature_c, double *humidity_percent)
 {
     int result = 1;
     int fd = open("/dev/i2c-1", O_RDWR);
@@ -104,11 +105,26 @@ int main(void)
     else if (humidity > 100.0)
         humidity = 100.0;
 
-    printf("Temperature: %.2f C\n", temperature);
-    printf("Air humidity: %.2f %%RH\n", humidity);
+    *temperature_c = temperature;
+    *humidity_percent = humidity;
     result = 0;
 
 done:
     close(fd);
     return result;
 }
+
+#ifndef BME280_LIBRARY
+int main(void)
+{
+    double temperature;
+    double humidity;
+
+    if (bme280_read_air(&temperature, &humidity) != 0)
+        return 1;
+
+    printf("Temperature: %.2f C\n", temperature);
+    printf("Air humidity: %.2f %%RH\n", humidity);
+    return 0;
+}
+#endif

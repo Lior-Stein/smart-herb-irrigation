@@ -1,0 +1,21 @@
+#!/bin/sh
+
+APP=/usr/bin/irrigation
+PIDFILE=/run/irrigation.pid
+LOGFILE=/tmp/irrigation.log
+
+case "${1:-}" in
+    start)
+        start-stop-daemon --start --quiet --oknodo --background --make-pidfile \
+            --pidfile "$PIDFILE" --exec "$APP" --output "$LOGFILE" \
+            -- --monitor
+        ;;
+    stop)
+        start-stop-daemon --stop --quiet --oknodo \
+            --pidfile "$PIDFILE" --exec "$APP"
+        ;;
+    *)
+        echo "Usage: $0 {start|stop}" >&2
+        exit 1
+        ;;
+esac
