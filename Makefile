@@ -1,8 +1,8 @@
 CFLAGS ?= -Wall -Wextra
 
 TARGET := irrigation
-SOURCES := main.c irrigation_config.c bme280_air_temp.c irrigation_csv.c
-HEADERS := irrigation_config.h bme280_air.h irrigation_csv.h
+SOURCES := main.c ads1115.c irrigation_config.c bme280_air_temp.c irrigation_csv.c relay.c
+HEADERS := ads1115.h irrigation_config.h bme280_air.h irrigation_csv.h relay.h
 
 .PHONY: all clean
 

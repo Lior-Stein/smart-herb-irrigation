@@ -1,18 +1,13 @@
 #define _POSIX_C_SOURCE 200809L
 
 #include <errno.h>
-#include <gpiod.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include "relay.h"
 
-enum {
-    RELAY_GPIO = 26,
-    RELAY_ON = 0,
-    RELAY_OFF = 1,
-    OPEN_SECONDS = 2
-};
+enum { OPEN_SECONDS = 2 };
 
 int main(void)
 {
@@ -27,27 +22,12 @@ int main(void)
         return EXIT_FAILURE;
     }
 
-    struct gpiod_chip *chip = gpiod_chip_open("/dev/gpiochip0");
-    if (chip == NULL) {
-        perror("Open /dev/gpiochip0");
+    struct relay relay = {0};
+    if (relay_open(&relay, "valve-test") < 0)
         return EXIT_FAILURE;
-    }
-
-    struct gpiod_line *relay = gpiod_chip_get_line(chip, RELAY_GPIO);
-    if (relay == NULL) {
-        perror("Get GPIO 26");
-        gpiod_chip_close(chip);
-        return EXIT_FAILURE;
-    }
-
-    if (gpiod_line_request_output(relay, "valve-test", RELAY_OFF) == -1) {
-        perror("Request GPIO 26 as output");
-        gpiod_chip_close(chip);
-        return EXIT_FAILURE;
-    }
 
     int result = EXIT_FAILURE;
-    if (gpiod_line_set_value(relay, RELAY_ON) == -1) {
+    if (relay_set(&relay, true) < 0) {
         perror("Switch relay on");
     } else {
         printf("Relay ON for up to %d seconds\n", OPEN_SECONDS);
@@ -63,14 +43,12 @@ int main(void)
         }
     }
 
-    if (gpiod_line_set_value(relay, RELAY_OFF) == -1) {
+    if (relay_close(&relay) < 0) {
         perror("Switch relay off");
         result = EXIT_FAILURE;
     } else {
         puts("Relay OFF");
     }
 
-    gpiod_line_release(relay);
-    gpiod_chip_close(chip);
     return result;
 }
