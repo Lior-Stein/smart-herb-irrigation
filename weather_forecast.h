@@ -15,4 +15,7 @@ struct forecast_summary {
 bool weather_parse_json(const char *json, size_t length,
                         struct forecast_summary *summary);
 
+bool weather_read_file(const char *path, struct forecast_summary *summary);
+bool weather_fetch(struct forecast_summary *summary);
+
 #endif
