@@ -1,14 +1,16 @@
 #!/bin/sh
 
 APP=/usr/bin/irrigation
+CONFIG=/etc/irrigation.conf
 PIDFILE=/run/irrigation.pid
 LOGFILE=/tmp/irrigation.log
 
 case "${1:-}" in
     start)
+        export IRRIGATION_CA_FILE=/etc/ssl/certs/ca-certificates.crt
         start-stop-daemon --start --quiet --oknodo --background --make-pidfile \
             --pidfile "$PIDFILE" --exec "$APP" --output "$LOGFILE" \
-            -- --monitor
+            -- --auto "$CONFIG"
         ;;
     stop)
         start-stop-daemon --stop --quiet --oknodo \
