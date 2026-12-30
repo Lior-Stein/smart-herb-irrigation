@@ -8,7 +8,10 @@
 #include <signal.h>
 #include <stdbool.h>
 
-enum { REFRESH_SECONDS = 600 };
+enum {
+    REFRESH_SECONDS = 600,
+    RETRY_SECONDS = 30
+};
 
 static pthread_t worker;
 static pthread_mutex_t mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -31,12 +34,15 @@ static void *forecast_loop(void *arg)
         bool clock_ok = clock_gettime(CLOCK_MONOTONIC, &next) == 0;
         pthread_mutex_lock(&mutex);
 
+        int wait_seconds = RETRY_SECONDS;
+
         if (ok && clock_ok) {
             latest = (struct forecast_snapshot){
                 .status = FORECAST_READY,
                 .summary = summary,
                 .received_at = next.tv_sec
             };
+        wait_seconds = REFRESH_SECONDS;
         } else if (latest.status == FORECAST_READY ||
                    latest.status == FORECAST_OLD) {
             latest.status = FORECAST_OLD;
@@ -47,7 +53,7 @@ static void *forecast_loop(void *arg)
         if (stopping || !clock_ok)
             break;
 
-        next.tv_sec += REFRESH_SECONDS;
+        next.tv_sec += wait_seconds;
         int error;
         do {
             error = pthread_cond_timedwait(&wake, &mutex, &next);
